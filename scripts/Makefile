@@ -12,7 +12,7 @@ N ?= 4
 SEED ?= 417
 FREQ ?= 50
 SIM ?= $(shell if command -v verilator >/dev/null; then echo verilator; elif command -v iverilog >/dev/null; then echo iverilog; else echo missing; fi)
-RTL := $(wildcard rtl/*.sv)
+RTL := rtl/pe.sv rtl/systolic_array.sv rtl/requantize.sv rtl/accelerator_top.sv
 TB := tb/tb_accelerator.sv tb/sva_bind.sv
 B := build/$(N)
 ARGS := +DIR=vectors/$(N) +VCD=$(B)/$(SIM).vcd +SEED=$(SEED)
@@ -74,3 +74,12 @@ check: model stress formal
 clean:
 	rm -rf build
 endif
+
+.PHONY: mnist inference
+mnist:
+	OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 python/mnist_quantize.py
+	$(MAKE) inference
+inference:
+	python3 python/tile_inference.py --prepare
+	verilator --binary -j 4 --timing --assert --top-module mnist_tb --Mdir build/mnist/obj $(RTL) rtl/mnist_engine.sv tb/mnist_tb.sv
+	python3 python/tile_inference.py

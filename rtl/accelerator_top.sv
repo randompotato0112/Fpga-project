@@ -3,6 +3,7 @@
 module accelerator_top #(
     parameter integer N = 4,
     parameter integer STREAM_WIDTH = N==8 ? 64 : 8,
+    parameter bit RAW = 0,
     localparam integer L = STREAM_WIDTH/8,
     localparam integer B = N*N/L,
     localparam integer IW = $clog2(B),
@@ -14,7 +15,7 @@ module accelerator_top #(
     input wire reuse_weights,
     input wire s_axis_tvalid, s_axis_tlast,
     output wire s_axis_tready,
-    output wire [STREAM_WIDTH-1:0] m_axis_tdata,
+    output wire [(RAW ? 4 : 1)*STREAM_WIDTH-1:0] m_axis_tdata,
     output wire [L-1:0] m_axis_tkeep, m_axis_tstrb,
     output wire m_axis_tvalid, m_axis_tlast,
     input wire m_axis_tready,
@@ -51,11 +52,15 @@ module accelerator_top #(
     for (genvar lane=0; lane<L; lane++) begin : lanes
         assign payload[8*lane +: 8] = s_axis_tkeep[lane] && s_axis_tstrb[lane]
             ? s_axis_tdata[8*lane +: 8] : 8'b0;
+        if (RAW) begin : partial
+            assign m_axis_tdata[32*lane +: 32] = sums[32*(L*32'(idx)+lane) +: 32];
+        end else begin : quantized
         requantize post (
             .acc(sums[32*(L*32'(idx)+lane) +: 32]),
             .bias(bias[32*((L*32'(idx)+lane)%N) +: 32]),
             .shift_amt(shift_amt), .relu(relu), .result(m_axis_tdata[8*lane +: 8])
         );
+        end
     end
 
     // Buffers are fully overwritten before use. Framing errors stick until reset.
