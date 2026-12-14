@@ -37,8 +37,13 @@ else ifeq ($(SIM),iverilog)
 else
 	@echo "Install Verilator or Icarus Verilog"; exit 1
 endif
-stress:
+stress: edges
+
 	for size in 4 8; do for seed in 417 12345 57005; do $(MAKE) sim N=$$size SEED=$$seed; done; done
+.PHONY: edges
+edges:
+	mkdir -p build
+	for n in 4 8; do iverilog -g2012 -s edges -Pedges.N=$$n -o build/edges-$(SIM) $(RTL) tb/edges.sv; vvp build/edges-$(SIM); done
 model:
 	$(MAKE) vectors N=4
 	$(MAKE) vectors N=8

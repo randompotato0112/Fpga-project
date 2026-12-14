@@ -1,0 +1,12 @@
+name: Accelerator
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y yosys iverilog verilator python3-numpy
+      - run: make lint SIM=verilator && make lint SIM=verilator N=8
+      - run: make check SIM=iverilog
