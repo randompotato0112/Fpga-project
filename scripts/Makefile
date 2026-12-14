@@ -64,8 +64,8 @@ synth: | $(B)
 	sed -e 's/-set N 4/-set N $(N)/' -e 's|build/|$(B)/|g' scripts/synth.ys > $(B)/synth.ys
 	yosys -ql $(B)/synth.log $(B)/synth.ys
 	cat $(B)/utilization.txt
-timing: synth
-	nextpnr-ecp5 --85k --package CABGA756 --speed 6 --freq $(FREQ) --seed 417 --lpf-allow-unconstrained --json $(B)/ecp5.json --textcfg $(B)/route.config --report $(B)/timing.json 2>&1 | tee $(B)/timing.log
+timing:
+	bash scripts/pnr_ecp5.sh core
 bench: vectors
 	gcc -std=gnu11 -O2 -Wall -Wextra -Werror -DN=$(N) scripts/benchmark_cpu.c -o $(B)/bench
 	$(B)/bench | tee $(B)/bench.log
@@ -83,3 +83,8 @@ inference:
 	python3 python/tile_inference.py --prepare
 	verilator --binary -j 4 --timing --assert --top-module mnist_tb --Mdir build/mnist/obj $(RTL) rtl/mnist_engine.sv tb/mnist_tb.sv
 	python3 python/tile_inference.py
+
+.PHONY: uart
+uart:
+	verilator --binary -j 4 --timing --assert --top-module uart_tb --Mdir build/mnist/uart $(RTL) rtl/mnist_engine.sv rtl/fpga_uart_top.sv tb/uart_tb.sv
+	build/mnist/uart/Vuart_tb

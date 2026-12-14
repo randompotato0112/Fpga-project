@@ -13,6 +13,7 @@ module mnist_engine #(parameter integer BATCHES=13, parameter bit SINGLE=0) (
     output logic [31:0] cycles
 );
     localparam ROWS=SINGLE ? 1 : BATCHES*8;
+    localparam SW=SINGLE ? 1 : 7, AW=SINGLE ? 7 : 14;
     logic [63:0] weights[0:6399], inputs_mem[0:ROWS*98-1], hidden[0:ROWS*8-1];
     logic [255:0] biases[0:9], partial[0:ROWS-1];
     logic [63:0] low[0:ROWS-1], weight;
@@ -46,17 +47,17 @@ module mnist_engine #(parameter integer BATCHES=13, parameter bit SINGLE=0) (
         .cfg_bias(256'b0),.cfg_shift(5'b0),.cfg_relu(1'b0),.frame_error(frame_error)
     );
     for (genvar j=0;j<8;j++) begin : lanes
-        assign total[32*j+:32]=sums[32*j+:32]+(inner==0 ? 32'b0 : partial[slot][32*j+:32]);
+        assign total[32*j+:32]=sums[32*j+:32]+(inner==0 ? 32'b0 : partial[SW'(slot)][32*j+:32]);
         requantize post(.acc(total[32*j+:32]),.bias(biases[block][32*j+:32]),
             .shift_amt(final_layer ? 5'd9 : 5'd10),.relu(!final_layer),
             .result(output_bytes[8*j+:8]));
     end
     assign image={1'b0,slot};
-    assign logits={output_bytes[15:0],low[slot]};
+    assign logits={output_bytes[15:0],low[SW'(slot)]};
     assign result_valid=ov && block==9 && final_k && (!SINGLE || row==0);
     // Prefetch consecutive weight words including the first word of the next tile.
     always_ff @(posedge clk) begin
-        if (write_pixel) inputs_mem[pixel_addr]<=pixels;
+        if (write_pixel) inputs_mem[AW'(pixel_addr)]<=pixels;
         weight<=weights[phase==IDLE ? 0 : address>=6399 ? 6399 : address+(phase==WEIGHT && r ? 13'd1 : 13'd0)];
         if (rst) begin
             phase<=IDLE; busy<=0; cycles<=0; row<=0; block<=0;
@@ -79,9 +80,9 @@ module mnist_engine #(parameter integer BATCHES=13, parameter bit SINGLE=0) (
                 end
                 DRAIN: if (ov) begin
                     if (!SINGLE || row==0) begin
-                        partial[slot]<=total;
+                        partial[SW'(slot)]<=total;
                         if (final_k && !final_layer) hidden[slot*8+32'(block)]<=output_bytes;
-                        if (final_k && block==8) low[slot]<=output_bytes;
+                        if (final_k && block==8) low[SW'(slot)]<=output_bytes;
                     end
                     row<=row+1;
                     if (last) begin
