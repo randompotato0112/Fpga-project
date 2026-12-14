@@ -1,0 +1,63 @@
+# Run in project root. Also support make -C scripts.
+ifeq ($(notdir $(CURDIR)),scripts)
+.DEFAULT_GOAL := sim
+.PHONY: sim lint synth bench clean formal vectors check timing stress model
+sim lint synth bench clean formal vectors check timing stress model:
+	$(MAKE) -C .. $@
+else
+SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := sim
+N ?= 4
+SEED ?= 417
+FREQ ?= 50
+SIM ?= $(shell if command -v verilator >/dev/null; then echo verilator; elif command -v iverilog >/dev/null; then echo iverilog; else echo missing; fi)
+RTL := $(wildcard rtl/*.sv)
+TB := $(wildcard tb/*.sv)
+B := build/$(N)
+ARGS := +DIR=vectors/$(N) +VCD=$(B)/$(SIM).vcd +SEED=$(SEED)
+.PHONY: sim lint synth bench clean formal vectors check timing stress model
+$(B):
+	mkdir -p $@
+vectors: | $(B)
+	python3 python/train_and_quantize.py --n $(N)
+lint: | $(B)
+ifeq ($(SIM),verilator)
+	verilator --lint-only -Wall --top-module accelerator_top -GN=$(N) $(RTL)
+else
+	iverilog -g2012 -Wall -tnull -s accelerator_top -Paccelerator_top.N=$(N) $(RTL)
+endif
+sim: vectors lint
+ifeq ($(SIM),verilator)
+	verilator --binary -j 4 -Wall --timing --trace --assert --top-module tb_accelerator -GN=$(N) --Mdir $(B)/obj $(RTL) $(TB)
+	$(B)/obj/Vtb_accelerator $(ARGS) | tee $(B)/$(SIM)-$(SEED).log
+else ifeq ($(SIM),iverilog)
+	iverilog -g2012 -Wall -s tb_accelerator -Ptb_accelerator.N=$(N) -o $(B)/sim $(RTL) $(TB)
+	vvp $(B)/sim $(ARGS) | tee $(B)/$(SIM)-$(SEED).log
+else
+	@echo "Install Verilator or Icarus Verilog"; exit 1
+endif
+stress:
+	for size in 4 8; do for seed in 417 12345 57005; do $(MAKE) sim N=$$size SEED=$$seed; done; done
+model:
+	$(MAKE) vectors N=4
+	$(MAKE) vectors N=8
+	python3 python/check_schedule.py
+formal: | $(B)
+	yosys -ql build/formal.log formal/check.ys
+	grep SUCCESS build/formal.log
+synth: | $(B)
+	[[ "$(N)" == 4 || "$(N)" == 8 ]]
+	sed -e 's/-set N 4/-set N $(N)/' -e 's|build/|$(B)/|g' scripts/synth.ys > $(B)/synth.ys
+	yosys -ql $(B)/synth.log $(B)/synth.ys
+	cat $(B)/utilization.txt
+timing: synth
+	nextpnr-ecp5 --85k --package CABGA756 --speed 6 --freq $(FREQ) --seed 417 --lpf-allow-unconstrained --json $(B)/ecp5.json --textcfg $(B)/route.config --report $(B)/timing.json 2>&1 | tee $(B)/timing.log
+bench: vectors
+	gcc -std=gnu11 -O2 -Wall -Wextra -Werror -DN=$(N) scripts/benchmark_cpu.c -o $(B)/bench
+	$(B)/bench | tee $(B)/bench.log
+check: model stress formal
+	for size in 4 8; do $(MAKE) bench synth N=$$size; done
+clean:
+	rm -rf build
+endif

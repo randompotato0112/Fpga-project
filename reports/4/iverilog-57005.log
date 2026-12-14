@@ -1,0 +1,4 @@
+seed=57005
+VCD info: dumpfile build/4/iverilog.vcd opened for output.
+PASS N=4 bytes=1024 cycles=5385 ideal=58 stalls=1029 bubbles=644
+tb/tb_accelerator.sv:85: $finish called at 53925000 (1ps)

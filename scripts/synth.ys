@@ -1,0 +1,5 @@
+read_verilog -sv rtl/pe.sv rtl/systolic_array.sv rtl/requantize.sv rtl/accelerator_top.sv
+chparam -set N 4 accelerator_top
+synth_ecp5 -top accelerator_top -json build/ecp5.json
+check -assert
+tee -o build/utilization.txt stat

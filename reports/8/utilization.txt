@@ -1,0 +1,22 @@
+
+8. Printing statistics.
+
+=== accelerator_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     4434 wires
+    25570 wire bits
+     4434 public wires
+    25570 public wire bits
+       14 ports
+      287 port bits
+    10575 cells
+       66   $scopeinfo
+     1092   CCU2C
+      150   L6MUX21
+     4567   LUT4
+       64   MULT18X18D
+      389   PFUMX
+     4247   TRELLIS_FF
+

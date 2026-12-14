@@ -1,0 +1,787 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.66 (git sha1 86f2ddebc-dirty, g++ 16.1.1 -march=x86-64-v3 -mtune=haswell -O3 -fno-plt -fexceptions -fstack-clash-protection -fcf-protection -mpclmul -ffile-prefix-map=/startdir/src=/usr/src/debug/yosys -fPIC -O3) [startdir/yosys at makepkg]
+
+-- Executing script file `formal/check.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/pe.sv
+Parsing formal SystemVerilog input from `rtl/pe.sv' to AST representation.
+Generating RTLIL representation for module `\pe'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/systolic_array.sv
+Parsing formal SystemVerilog input from `rtl/systolic_array.sv' to AST representation.
+Generating RTLIL representation for module `\systolic_array'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/requantize.sv
+Parsing formal SystemVerilog input from `rtl/requantize.sv' to AST representation.
+Generating RTLIL representation for module `\requantize'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: rtl/accelerator_top.sv
+Parsing formal SystemVerilog input from `rtl/accelerator_top.sv' to AST representation.
+Generating RTLIL representation for module `\accelerator_top'.
+Successfully finished Verilog frontend.
+
+5. Executing Verilog-2005 frontend: formal/stream.sv
+Parsing formal SystemVerilog input from `formal/stream.sv' to AST representation.
+Generating RTLIL representation for module `\stream'.
+Successfully finished Verilog frontend.
+
+6. Executing PREP pass.
+
+6.1. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1.1. Analyzing design hierarchy..
+Top module:  \stream
+Used module:     \accelerator_top
+Used module:         \requantize
+Used module:         \systolic_array
+Used module:             \pe
+Parameter \N = 4
+
+6.1.2. Executing AST frontend in derive mode using pre-parsed AST for module `\systolic_array'.
+Parameter \N = 4
+Generating RTLIL representation for module `$paramod\systolic_array\N=s32'00000000000000000000000000000100'.
+Parameter \N = 2
+
+6.1.3. Executing AST frontend in derive mode using pre-parsed AST for module `\accelerator_top'.
+Parameter \N = 2
+Generating RTLIL representation for module `$paramod\accelerator_top\N=s32'00000000000000000000000000000010'.
+
+6.1.4. Analyzing design hierarchy..
+Top module:  \stream
+Used module:     $paramod\accelerator_top\N=s32'00000000000000000000000000000010
+Used module:         \requantize
+Used module:         \systolic_array
+Used module:             \pe
+Parameter \N = 2
+
+6.1.5. Executing AST frontend in derive mode using pre-parsed AST for module `\systolic_array'.
+Parameter \N = 2
+Generating RTLIL representation for module `$paramod\systolic_array\N=s32'00000000000000000000000000000010'.
+
+6.1.6. Analyzing design hierarchy..
+Top module:  \stream
+Used module:     $paramod\accelerator_top\N=s32'00000000000000000000000000000010
+Used module:         \requantize
+Used module:         $paramod\systolic_array\N=s32'00000000000000000000000000000010
+Used module:             \pe
+
+6.1.7. Analyzing design hierarchy..
+Top module:  \stream
+Used module:     $paramod\accelerator_top\N=s32'00000000000000000000000000000010
+Used module:         \requantize
+Used module:         $paramod\systolic_array\N=s32'00000000000000000000000000000010
+Used module:             \pe
+Removing unused module `$paramod\systolic_array\N=s32'00000000000000000000000000000100'.
+Removing unused module `\accelerator_top'.
+Removing unused module `\systolic_array'.
+Removed 3 unused modules.
+Module stream directly or indirectly contains formal properties -> setting "keep" attribute.
+
+6.2. Executing PROC pass (convert processes to netlists).
+
+6.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+6.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 6 switch rules as full_case in process $proc$rtl/accelerator_top.sv:48$491 in module $paramod\accelerator_top\N=s32'00000000000000000000000000000010.
+Marked 1 switch rules as full_case in process $proc$rtl/pe.sv:10$2 in module pe.
+Removed a total of 0 dead cases.
+
+6.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 24 assignments to connections.
+
+6.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `\stream.$proc$formal/stream.sv:5$291'.
+  Set init value: \stalled = 1'0
+Found init rule in `\stream.$proc$formal/stream.sv:4$290'.
+  Set init value: \count = 4'0000
+Found init rule in `\stream.$proc$formal/stream.sv:3$289'.
+  Set init value: \rst = 1'1
+
+6.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+6.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~18 debug messages>
+
+6.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\stream.$proc$formal/stream.sv:5$291'.
+Creating decoders for process `\stream.$proc$formal/stream.sv:4$290'.
+Creating decoders for process `\stream.$proc$formal/stream.sv:3$289'.
+Creating decoders for process `\stream.$proc$formal/stream.sv:16$265'.
+     1/6: $assert$formal/stream.sv:25$279_EN
+     2/6: $assert$formal/stream.sv:23$276_EN
+     3/6: $assert$formal/stream.sv:22$272_EN
+     4/6: $assert$formal/stream.sv:20$269_EN
+     5/6: $assert$formal/stream.sv:19$267_EN
+     6/6: $0\count[3:0]
+Creating decoders for process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+     1/21: $2$lookahead\weights$489[31:0]$506 [31:8]
+     2/21: $3$bitselwrite$pos$rtl/accelerator_top.sv:72$465[31:0]$522
+     3/21: $2$lookahead\weights$489[31:0]$506 [7:0]
+     4/21: $3$bitselwrite$pos$rtl/accelerator_top.sv:67$464[31:0]$509
+     5/21: $3$lookahead\acts$490[31:0]$523
+     6/21: $3$lookahead\weights$489[7:0]$508
+     7/21: $2$lookahead\acts$490[31:0]$507
+     8/21: $4$lookahead\weights$489[31:0]$510
+     9/21: $2$bitselwrite$pos$rtl/accelerator_top.sv:72$465[31:0]$505
+    10/21: $2$bitselwrite$pos$rtl/accelerator_top.sv:67$464[31:0]$504
+    11/21: $1$lookahead\acts$490[31:0]$499
+    12/21: $1$lookahead\weights$489[31:0]$498
+    13/21: $1$bitselwrite$pos$rtl/accelerator_top.sv:72$465[31:0]$497
+    14/21: $1$bitselwrite$pos$rtl/accelerator_top.sv:67$464[31:0]$496
+    15/21: $0\idx[1:0]
+    16/21: $0\state[2:0]
+    17/21: $0\frame_error[0:0]
+    18/21: $0\relu[0:0]
+    19/21: $0\shift_amt[4:0]
+    20/21: $0\bias[63:0]
+    21/21: $0\tick[2:0]
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$597'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$596'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$595'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$594'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:19$587'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:18$581'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$580'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$579'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$578'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$577'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:19$570'.
+Creating decoders for process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:18$564'.
+Creating decoders for process `\pe.$proc$rtl/pe.sv:10$2'.
+     1/3: $0\acc[31:0]
+     2/3: $0\weight_out[7:0]
+     3/3: $0\act_out[7:0]
+
+6.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\south[5]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$597'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\east[5]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$596'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\south[4]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$595'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\east[4]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$594'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\south[1]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:19$587'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\east[3]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:18$581'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\south[3]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$580'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\east[2]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$579'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\south[2]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$578'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\east[1]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$577'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\south[0]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:19$570'.
+No latch inferred for signal `$paramod\systolic_array\N=s32'00000000000000000000000000000010.\east[0]' from process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:18$564'.
+
+6.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\stream.\rst' using process `\stream.$proc$formal/stream.sv:16$265'.
+  created $dff cell `$procdff$860' with positive edge clock.
+Creating register for signal `\stream.\count' using process `\stream.$proc$formal/stream.sv:16$265'.
+  created $dff cell `$procdff$861' with positive edge clock.
+Creating register for signal `\stream.\stalled' using process `\stream.$proc$formal/stream.sv:16$265'.
+  created $dff cell `$procdff$862' with positive edge clock.
+Creating register for signal `\stream.\previous' using process `\stream.$proc$formal/stream.sv:16$265'.
+  created $dff cell `$procdff$863' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\tick' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$864' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\acts' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$865' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\weights' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$866' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\bias' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$867' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\shift_amt' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$868' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\relu' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$869' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\frame_error' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$870' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\state' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$871' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.\idx' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$872' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$bitselwrite$pos$rtl/accelerator_top.sv:67$464' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$873' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$bitselwrite$pos$rtl/accelerator_top.sv:72$465' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$874' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$lookahead\weights$489' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$875' with positive edge clock.
+Creating register for signal `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$lookahead\acts$490' using process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+  created $dff cell `$procdff$876' with positive edge clock.
+Creating register for signal `\pe.\act_out' using process `\pe.$proc$rtl/pe.sv:10$2'.
+  created $dff cell `$procdff$877' with positive edge clock.
+Creating register for signal `\pe.\weight_out' using process `\pe.$proc$rtl/pe.sv:10$2'.
+  created $dff cell `$procdff$878' with positive edge clock.
+Creating register for signal `\pe.\acc' using process `\pe.$proc$rtl/pe.sv:10$2'.
+  created $dff cell `$procdff$879' with positive edge clock.
+
+6.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+6.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `stream.$proc$formal/stream.sv:5$291'.
+Removing empty process `stream.$proc$formal/stream.sv:4$290'.
+Removing empty process `stream.$proc$formal/stream.sv:3$289'.
+Found and cleaned up 5 empty switches in `\stream.$proc$formal/stream.sv:16$265'.
+Removing empty process `stream.$proc$formal/stream.sv:16$265'.
+Found and cleaned up 11 empty switches in `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+Removing empty process `$paramod\accelerator_top\N=s32'00000000000000000000000000000010.$proc$rtl/accelerator_top.sv:48$491'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$597'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$596'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$595'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$594'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:19$587'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:18$581'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$580'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$579'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:24$578'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:23$577'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:19$570'.
+Removing empty process `$paramod\systolic_array\N=s32'00000000000000000000000000000010.$proc$rtl/systolic_array.sv:18$564'.
+Found and cleaned up 2 empty switches in `\pe.$proc$rtl/pe.sv:10$2'.
+Removing empty process `pe.$proc$rtl/pe.sv:10$2'.
+Cleaned up 18 empty switches.
+
+6.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+<suppressed ~6 debug messages>
+Optimizing module $paramod\accelerator_top\N=s32'00000000000000000000000000000010.
+<suppressed ~9 debug messages>
+Optimizing module requantize.
+Optimizing module $paramod\systolic_array\N=s32'00000000000000000000000000000010.
+Optimizing module pe.
+
+6.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\accelerator_top\N=s32'00000000000000000000000000000010.
+Deleting now unused module requantize.
+Deleting now unused module $paramod\systolic_array\N=s32'00000000000000000000000000000010.
+Deleting now unused module pe.
+<suppressed ~7 debug messages>
+
+6.4. Executing FUTURE pass.
+
+6.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+
+6.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+Removed 33 unused cells and 225 unused wires.
+<suppressed ~42 debug messages>
+
+6.7. Executing CHECK pass (checking for obvious problems).
+Checking module stream...
+Found and reported 0 problems.
+
+6.8. Executing OPT pass (performing simple optimizations).
+
+6.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+
+6.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stream'.
+Computing hashes of 249 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 214 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 213 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 212 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 210 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 209 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+<suppressed ~120 debug messages>
+Removed a total of 40 cells.
+
+6.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stream..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $flatten\dut.$procmux$668.
+    dead port 1/2 on $mux $flatten\dut.$procmux$671.
+    dead port 2/2 on $mux $flatten\dut.$procmux$681.
+    dead port 1/2 on $mux $flatten\dut.$procmux$684.
+    dead port 1/2 on $mux $flatten\dut.$procmux$692.
+    dead port 2/2 on $mux $flatten\dut.$procmux$701.
+    dead port 1/2 on $mux $flatten\dut.$procmux$704.
+    dead port 1/2 on $mux $flatten\dut.$procmux$627.
+    dead port 1/2 on $mux $flatten\dut.$procmux$648.
+Removed 9 multiplexer ports.
+<suppressed ~122 debug messages>
+
+6.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stream.
+Performed a total of 0 changes.
+
+6.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stream'.
+Computing hashes of 200 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 196 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Computing hashes of 194 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+<suppressed ~18 debug messages>
+Removed a total of 6 cells.
+
+6.8.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+Removed 0 unused cells and 55 unused wires.
+<suppressed ~1 debug messages>
+
+6.8.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+
+6.8.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.8.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stream..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~106 debug messages>
+
+6.8.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stream.
+    New ctrl vector for $pmux cell $flatten\dut.$procmux$738: { $flatten\dut.$eq$rtl/accelerator_top.sv:33$476_Y $auto$opt_reduce.cc:135:opt_pmux$888 $flatten\dut.$eq$rtl/accelerator_top.sv:31$468_Y }
+  Optimizing cells in module \stream.
+Performed a total of 1 changes.
+
+6.8.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stream'.
+Computing hashes of 195 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Removed a total of 0 cells.
+
+6.8.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+
+6.8.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+
+6.8.14. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.8.15. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stream..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~104 debug messages>
+
+6.8.16. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stream.
+Performed a total of 0 changes.
+
+6.8.17. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stream'.
+Computing hashes of 195 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Removed a total of 0 cells.
+
+6.8.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+
+6.8.19. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+
+6.8.20. Finished fast OPT passes. (There is nothing left to do.)
+
+6.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 30 bits (of 32) from port A of cell stream.$flatten\dut.$mod$rtl/accelerator_top.sv:43$485 ($mod).
+Removed top 30 bits (of 32) from port B of cell stream.$flatten\dut.$mod$rtl/accelerator_top.sv:43$485 ($mod).
+Removed top 1 bits (of 4) from port B of cell stream.$eq$formal/stream.sv:11$264 ($eq).
+Removed top 28 bits (of 32) from port B of cell stream.$lt$formal/stream.sv:20$270 ($lt).
+Removed top 28 bits (of 32) from port B of cell stream.$ge$formal/stream.sv:22$273 ($ge).
+Removed top 28 bits (of 32) from port B of cell stream.$le$formal/stream.sv:22$274 ($le).
+Removed top 31 bits (of 32) from port B of cell stream.$add$formal/stream.sv:27$285 ($add).
+Removed top 27 bits (of 32) from port Y of cell stream.$add$formal/stream.sv:27$285 ($add).
+Removed top 28 bits (of 32) from mux cell stream.$ternary$formal/stream.sv:27$286 ($mux).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\post.$lt$rtl/requantize.sv:11$181 ($lt).
+Removed top 24 bits (of 32) from port B of cell stream.$flatten\dut.\post.$gt$rtl/requantize.sv:12$183 ($gt).
+Removed top 24 bits (of 32) from port B of cell stream.$flatten\dut.\post.$lt$rtl/requantize.sv:13$184 ($lt).
+Removed top 1 bits (of 3) from port B of cell stream.$flatten\dut.\grid.$lt$rtl/systolic_array.sv:17$561 ($lt).
+Removed top 2 bits (of 3) from port B of cell stream.$flatten\dut.\grid.$sub$rtl/systolic_array.sv:16$562 ($sub).
+Removed top 1 bits (of 3) from port B of cell stream.$flatten\dut.\grid.$lt$rtl/systolic_array.sv:17$563 ($lt).
+Removed top 31 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$565 ($add).
+Removed top 29 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$565 ($add).
+Removed top 28 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$565 ($add).
+Removed top 28 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$566 ($mul).
+Removed top 28 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$566 ($mul).
+Removed top 24 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$566 ($mul).
+Removed top 24 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$567 ($add).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$567 ($add).
+Removed top 23 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$567 ($add).
+Removed top 22 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$shiftx$rtl/systolic_array.sv:18$568 ($shiftx).
+Removed top 29 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$571 ($mul).
+Removed top 30 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$571 ($mul).
+Removed top 27 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$571 ($mul).
+Removed top 27 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$572 ($add).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$572 ($add).
+Removed top 26 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$572 ($add).
+Removed top 28 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$573 ($mul).
+Removed top 26 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$573 ($mul).
+Removed top 22 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$573 ($mul).
+Removed top 22 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$574 ($add).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$574 ($add).
+Removed top 21 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$574 ($add).
+Removed top 20 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$shiftx$rtl/systolic_array.sv:19$575 ($shiftx).
+Removed top 30 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$582 ($add).
+Removed top 29 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$582 ($add).
+Removed top 28 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$582 ($add).
+Removed top 28 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$583 ($mul).
+Removed top 28 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$583 ($mul).
+Removed top 24 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$583 ($mul).
+Removed top 24 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$584 ($add).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$584 ($add).
+Removed top 23 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$584 ($add).
+Removed top 22 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$shiftx$rtl/systolic_array.sv:18$585 ($shiftx).
+Removed top 29 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$588 ($mul).
+Removed top 30 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$588 ($mul).
+Removed top 27 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$588 ($mul).
+Removed top 27 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$589 ($add).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$589 ($add).
+Removed top 26 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$589 ($add).
+Removed top 28 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$590 ($mul).
+Removed top 26 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$590 ($mul).
+Removed top 22 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$590 ($mul).
+Removed top 22 bits (of 32) from port A of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$591 ($add).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$591 ($add).
+Removed top 21 bits (of 32) from port Y of cell stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$591 ($add).
+Removed top 20 bits (of 32) from port B of cell stream.$flatten\dut.\grid.$shiftx$rtl/systolic_array.sv:19$592 ($shiftx).
+Removed top 1 bits (of 3) from port B of cell stream.$flatten\dut.$procmux$765_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell stream.$flatten\dut.$procmux$625_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell stream.$flatten\dut.$eq$rtl/accelerator_top.sv:80$535 ($eq).
+Converting cell stream.$flatten\dut.$neg$rtl/accelerator_top.sv:72$526 ($neg) from signed to unsigned.
+Removed top 1 bits (of 33) from port A of cell stream.$flatten\dut.$neg$rtl/accelerator_top.sv:72$526 ($neg).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.$add$rtl/accelerator_top.sv:72$525 ($add).
+Removed top 28 bits (of 32) from port A of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:72$524 ($mul).
+Removed top 30 bits (of 32) from port B of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:72$524 ($mul).
+Removed top 26 bits (of 32) from port Y of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:72$524 ($mul).
+Removed top 30 bits (of 32) from mux cell stream.$flatten\dut.$ternary$rtl/accelerator_top.sv:68$521 ($mux).
+Removed top 30 bits (of 32) from port Y of cell stream.$flatten\dut.$add$rtl/accelerator_top.sv:68$520 ($add).
+Removed top 1 bits (of 3) from port B of cell stream.$flatten\dut.$eq$rtl/accelerator_top.sv:55$500 ($eq).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.$add$rtl/accelerator_top.sv:43$487 ($add).
+Removed top 26 bits (of 32) from port A of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:43$486 ($mul).
+Removed top 31 bits (of 32) from port B of cell stream.$flatten\dut.$add$rtl/accelerator_top.sv:42$483 ($add).
+Removed top 26 bits (of 32) from port A of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:42$482 ($mul).
+Removed top 30 bits (of 32) from port B of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:42$482 ($mul).
+Removed top 24 bits (of 32) from port Y of cell stream.$flatten\dut.$mul$rtl/accelerator_top.sv:42$482 ($mul).
+Removed top 2 bits (of 3) from port B of cell stream.$flatten\dut.\grid.$sub$rtl/systolic_array.sv:16$560 ($sub).
+Removed top 1 bits (of 5) from port Y of cell stream.$add$formal/stream.sv:27$285 ($add).
+Removed top 30 bits (of 32) from wire stream.$flatten\dut.$ternary$rtl/accelerator_top.sv:68$521_Y.
+Removed top 30 bits (of 32) from wire stream.$flatten\dut.$add$rtl/accelerator_top.sv:68$520_Y.
+Removed top 26 bits (of 32) from wire stream.$flatten\dut.$mul$rtl/accelerator_top.sv:67$511_Y.
+Removed top 21 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$591_Y.
+Removed top 22 bits (of 32) from wire stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$590_Y.
+Removed top 26 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$589_Y.
+Removed top 27 bits (of 32) from wire stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$588_Y.
+Removed top 23 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$584_Y.
+Removed top 24 bits (of 32) from wire stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$583_Y.
+Removed top 28 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$582_Y.
+Removed top 21 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$574_Y.
+Removed top 22 bits (of 32) from wire stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$573_Y.
+Removed top 26 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:19$572_Y.
+Removed top 27 bits (of 32) from wire stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:19$571_Y.
+Removed top 23 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$567_Y.
+Removed top 24 bits (of 32) from wire stream.$flatten\dut.\grid.$mul$rtl/systolic_array.sv:18$566_Y.
+Removed top 28 bits (of 32) from wire stream.$flatten\dut.\grid.$add$rtl/systolic_array.sv:18$565_Y.
+Removed top 24 bits (of 32) from wire stream.$flatten\dut.$mul$rtl/accelerator_top.sv:42$482_Y.
+Removed top 28 bits (of 32) from wire stream.$ternary$formal/stream.sv:27$286_Y.
+Removed top 28 bits (of 32) from wire stream.$add$formal/stream.sv:26$283_Y.
+
+6.10. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+Removed 0 unused cells and 20 unused wires.
+<suppressed ~1 debug messages>
+
+6.11. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+6.12. Executing OPT pass (performing simple optimizations).
+
+6.12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stream.
+
+6.12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stream'.
+Computing hashes of 195 cells of `\stream'.
+Finding duplicate cells in `\stream'.
+Removed a total of 0 cells.
+
+6.12.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+
+6.12.4. Finished fast OPT passes.
+
+6.13. Executing SORT pass.
+
+6.14. Printing statistics.
+
+=== stream ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      240 wires
+     3234 wire bits
+      104 public wires
+     1192 public wire bits
+        7 ports
+       81 port bits
+      195 cells
+       19   $add
+        2   $and
+        5   $check
+       21   $dff
+       11   $eq
+        1   $ge
+        1   $gt
+        1   $le
+       12   $logic_and
+        4   $logic_not
+        3   $logic_or
+        5   $lt
+        1   $mod
+       13   $mul
+       68   $mux
+        1   $ne
+        1   $neg
+        1   $not
+        2   $or
+        4   $pmux
+        1   $reduce_or
+        7   $scopeinfo
+        2   $shift
+        6   $shiftx
+        1   $sshr
+        2   $sub
+
+6.15. Executing CHECK pass (checking for obvious problems).
+Checking module stream...
+Found and reported 0 problems.
+
+7. Executing ASYNC2SYNC pass.
+
+8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stream..
+Removed 15 unused cells and 15 unused wires.
+<suppressed ~16 debug messages>
+
+9. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import set-constraint from init attribute: $auto$async2sync.cc:107:execute$927 = 1'0
+Import set-constraint from init attribute: $auto$async2sync.cc:116:execute$925 = 1'1
+Import set-constraint from init attribute: $auto$async2sync.cc:107:execute$933 = 1'0
+Import set-constraint from init attribute: $auto$async2sync.cc:107:execute$921 = 1'0
+Import set-constraint from init attribute: $auto$async2sync.cc:116:execute$919 = 1'1
+Import set-constraint from init attribute: $auto$async2sync.cc:116:execute$931 = 1'1
+Import set-constraint from init attribute: $auto$async2sync.cc:107:execute$915 = 1'0
+Import set-constraint from init attribute: $auto$async2sync.cc:116:execute$913 = 1'1
+Import set-constraint from init attribute: $auto$async2sync.cc:116:execute$937 = 1'1
+Import set-constraint from init attribute: $auto$async2sync.cc:107:execute$909 = 1'0
+Import set-constraint from init attribute: \count = 4'0000
+Import set-constraint from init attribute: \rst = 1'1
+Import set-constraint from init attribute: \stalled = 1'0
+Final init constraint equation: { \stalled \rst \count $auto$async2sync.cc:107:execute$909 $auto$async2sync.cc:116:execute$937 $auto$async2sync.cc:116:execute$913 $auto$async2sync.cc:107:execute$915 $auto$async2sync.cc:116:execute$931 $auto$async2sync.cc:116:execute$919 $auto$async2sync.cc:107:execute$921 $auto$async2sync.cc:107:execute$933 $auto$async2sync.cc:116:execute$925 $auto$async2sync.cc:107:execute$927 } = 16'0100000110110010
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 4:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 5:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 6:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 7:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 8:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 9:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 10:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 11:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 12:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 13:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 14:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 15:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 16:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 17:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 18:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 19:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Setting up time step 20:
+Final constraint equation: { } = { }
+Imported 205 cells to SAT database.
+Import proof for assert: $auto$async2sync.cc:116:execute$913 when $auto$async2sync.cc:107:execute$909.
+Import proof for assert: $auto$async2sync.cc:116:execute$919 when $auto$async2sync.cc:107:execute$915.
+Import proof for assert: $auto$async2sync.cc:116:execute$925 when $auto$async2sync.cc:107:execute$921.
+Import proof for assert: $auto$async2sync.cc:116:execute$931 when $auto$async2sync.cc:107:execute$927.
+Import proof for assert: $auto$async2sync.cc:116:execute$937 when $auto$async2sync.cc:107:execute$933.
+
+Solving problem with 1065148 variables and 3095007 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: 91401baca3, time: 11.32s, user: 11.15s, system: 0.13s, MEM: 809.65 MB peak
+Yosys 0.66 (git sha1 86f2ddebc-dirty, g++ 16.1.1 -march=x86-64-v3 -mtune=haswell -O3 -fno-plt -fexceptions -fstack-clash-protection -fcf-protection -mpclmul -ffile-prefix-map=/startdir/src=/usr/src/debug/yosys -fPIC -O3) [startdir/yosys at makepkg]
+Time spent: 99% 1x sat (11 sec), 0% 1x hierarchy (0 sec), ...

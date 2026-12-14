@@ -1,0 +1,1 @@
+PASS N=8 bytes=4096 cpu_ns=263.414 ideal_clocks=214 break_even_MHz=812.41 TSC_ticks=1001.42 ticks_per_RTL_clock=4.680 cpu_cycles=1163.80 cycle_ratio=5.438

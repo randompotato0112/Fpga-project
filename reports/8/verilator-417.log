@@ -1,0 +1,6 @@
+seed=417
+PASS N=8 bytes=4096 cycles=20367 ideal=214 stalls=3950 bubbles=2721
+- tb/tb_accelerator.sv:85: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 204us; walltime 0.025 s; speed 8.286 ms/s
+- Verilator: cpu 0.025 s on 1 threads; allocated 5 MB

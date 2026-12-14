@@ -1,0 +1,6 @@
+read_verilog -formal -sv rtl/pe.sv rtl/systolic_array.sv rtl/requantize.sv rtl/accelerator_top.sv formal/stream.sv
+prep -top stream -flatten
+async2sync
+chformal -lower
+opt_clean
+sat -verify -prove-asserts -seq 20 -timeout 90 -dump_vcd build/counterexample.vcd
