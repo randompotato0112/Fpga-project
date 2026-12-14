@@ -5,6 +5,7 @@ module tb_accelerator #(parameter integer N=4);
     logic clk, rst;
     logic [7:0] s_axis_tdata;
     logic s_axis_tvalid, s_axis_tlast, m_axis_tready;
+    wire m_axis_tkeep, m_axis_tstrb;
     wire s_axis_tready, m_axis_tvalid, m_axis_tlast, frame_error;
     wire [7:0] m_axis_tdata;
     logic [32*N-1:0] cfg_bias;
@@ -16,7 +17,9 @@ module tb_accelerator #(parameter integer N=4);
     integer sent, got, cycles, stalls, bubbles, held, tile, beat, seed;
     logic accepted;
     string dir, tracefile;
-    accelerator_top #(.N(N)) dut(.*);
+    accelerator_top #(.STREAM_WIDTH(8), .N(N)) dut (
+        .reuse_weights(1'b0), .s_axis_tkeep(1'b1), .s_axis_tstrb(1'b1),
+        .*);
     sva_bind #(.N(N)) monitor(.*);
     initial clk = 0;
     always #5 clk = ~clk;
@@ -66,6 +69,7 @@ module tb_accelerator #(parameter integer N=4);
             if (!s_axis_tvalid && s_axis_tready) bubbles=bubbles+1;
             if (m_axis_tvalid && !m_axis_tready) stalls=stalls+1;
             if (m_axis_tvalid && m_axis_tready) begin
+                if (!m_axis_tkeep || !m_axis_tstrb) $fatal(1,"mask");
                 if (sent < 2*M*(got/M+1)) $fatal(1,"premature output");
                 if (m_axis_tdata !== expected[got])
                     $fatal(1,"FAIL byte=%0d got=%h expected=%h",got,m_axis_tdata,expected[got]);

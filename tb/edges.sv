@@ -9,7 +9,8 @@ module edges #(parameter integer N=4);
     logic [4:0] shift;
     logic relu;
     always #5 clk=~clk;
-    accelerator_top #(.N(N)) dut (
+    accelerator_top #(.STREAM_WIDTH(8), .N(N)) dut (
+        .reuse_weights(1'b0), .s_axis_tkeep(1'b1), .s_axis_tstrb(1'b1), .m_axis_tkeep(), .m_axis_tstrb(),
         .clk(clk), .rst(rst), .s_axis_tdata(8'h80), .s_axis_tvalid(v),
         .s_axis_tlast(last), .s_axis_tready(r), .m_axis_tdata(data),
         .m_axis_tvalid(ov), .m_axis_tlast(ol), .m_axis_tready(ready),

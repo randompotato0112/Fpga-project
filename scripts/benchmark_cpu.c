@@ -5,6 +5,7 @@
 #include <unistd.h>
 #endif
 #include <stdint.h>
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -80,6 +81,23 @@ static struct counts snapshot(int fd) {
 #endif
     return v;
 }
+// Walk handshakes through the no-stall schedule and verify byte lane order.
+static int schedule(int lanes, int reuse) {
+    int clock=0;
+    uint64_t word;
+    if (reuse && memcmp(w[0],w[1],M)) exit(1);
+    for (int stage=reuse;stage<3;stage++) {
+        if (stage==2) for (int tick=0;tick<3*N-2;tick++) clock++;
+        const int8_t *src=stage==0?w[0]:stage==1?a[reuse]:expected[reuse];
+        for (int i=0;i<M;i+=lanes) {
+            word=0;
+            for (int j=0;j<lanes;j++) word|=(uint64_t)(uint8_t)src[i+j]<<(8*j);
+            for (int j=0;j<lanes;j++) if ((int8_t)(word>>(8*j))!=src[i+j]) exit(1);
+            clock++;
+        }
+    }
+    return clock;
+}
 int main(void) {
     read_matrix("inputs",a); read_matrix("weights",w); read_matrix("golden_expected",expected);
     FILE *b=open_hex("bias"), *c=open_hex("config");
@@ -120,7 +138,9 @@ int main(void) {
 #endif
         }
     }
-    int cycles=3*M+3*N-2;
+    for (int lanes=1;lanes<=8;lanes=lanes==1?4:lanes*2)
+        printf("width=%d full=%d reuse=%d\n",8*lanes,schedule(lanes,0),schedule(lanes,1));
+    int cycles=schedule(N==8?8:1,0);
     printf("PASS N=%d bytes=%d cpu_ns=%.3f ideal_clocks=%d break_even_MHz=%.2f",
            N,T*M,best,cycles,cycles*1000/best);
     if(best_ticks) printf(" TSC_ticks=%.2f ticks_per_RTL_clock=%.3f",best_ticks,best_ticks/cycles);

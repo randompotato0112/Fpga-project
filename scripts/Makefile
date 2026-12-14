@@ -13,7 +13,7 @@ SEED ?= 417
 FREQ ?= 50
 SIM ?= $(shell if command -v verilator >/dev/null; then echo verilator; elif command -v iverilog >/dev/null; then echo iverilog; else echo missing; fi)
 RTL := $(wildcard rtl/*.sv)
-TB := $(wildcard tb/*.sv)
+TB := tb/tb_accelerator.sv tb/sva_bind.sv
 B := build/$(N)
 ARGS := +DIR=vectors/$(N) +VCD=$(B)/$(SIM).vcd +SEED=$(SEED)
 .PHONY: sim lint synth bench clean formal vectors check timing stress model
@@ -37,20 +37,28 @@ else ifeq ($(SIM),iverilog)
 else
 	@echo "Install Verilator or Icarus Verilog"; exit 1
 endif
-stress: edges
+stress: edges wide
 
 	for size in 4 8; do for seed in 417 12345 57005; do $(MAKE) sim N=$$size SEED=$$seed; done; done
 .PHONY: edges
 edges:
 	mkdir -p build
 	for n in 4 8; do iverilog -g2012 -s edges -Pedges.N=$$n -o build/edges-$(SIM) $(RTL) tb/edges.sv; vvp build/edges-$(SIM); done
+.PHONY: wide
+wide:
+	mkdir -p build
+	for n in 4 8; do for w in 8 32 64; do iverilog -g2012 -s wide -Pwide.N=$$n -Pwide.W=$$w -o build/wide-$(SIM) $(RTL) tb/wide.sv; vvp build/wide-$(SIM); done; done
 model:
 	$(MAKE) vectors N=4
 	$(MAKE) vectors N=8
 	python3 python/check_schedule.py
 formal: | $(B)
-	yosys -ql build/formal.log formal/check.ys
+	sed "$$(yosys -Q -T -p 'help chformal' | grep -q -- -lower || echo '/chformal -lower/d')" formal/check.ys > build/check.ys
+	yosys -ql build/formal.log build/check.ys
 	grep SUCCESS build/formal.log
+	sed "s/stream/packed/g;s/top packed/top packed_proof/" build/check.ys > build/packed.ys
+	yosys -ql build/packed.log build/packed.ys
+	grep SUCCESS build/packed.log
 synth: | $(B)
 	[[ "$(N)" == 4 || "$(N)" == 8 ]]
 	sed -e 's/-set N 4/-set N $(N)/' -e 's|build/|$(B)/|g' scripts/synth.ys > $(B)/synth.ys

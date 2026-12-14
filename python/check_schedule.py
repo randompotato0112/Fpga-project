@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 
-def run(n, seed):
+def run(n, seed, lanes=1):
     root = Path(__file__).resolve().parents[1] / 'vectors' / str(n)
     def read(key, bits=8):
         half = 1 << (bits-1)
@@ -14,15 +14,19 @@ def run(n, seed):
     rng = random.Random(seed)
     m = n*n
     cycle = stalls = bubbles = checked = 0
+    resident = None
     for t, cfg in enumerate(config):
         start = cycle
-        packet = []
-        for matrix in (w, a):
-            for x in matrix[t*m:(t+1)*m]:
+        weights = w[t*m:(t+1)*m]
+        reuse = lanes > 1 and weights == resident
+        packet = weights.copy() if reuse else []
+        resident = weights
+        for matrix in ([a] if reuse else [w, a]):
+            for offset in range(t*m, (t+1)*m, lanes):
                 while t and rng.randrange(4) == 0:
                     cycle += 1
                     bubbles += 1
-                packet.append(x)
+                packet.extend(matrix[offset:offset+lanes])
                 cycle += 1
         left, top, sums = np.zeros((3,n,n), dtype=np.int64)
         for tick in range(3*n-2):
@@ -38,19 +42,20 @@ def run(n, seed):
             raw = (int(acc) + bias[t*n + j%n]) & 0xffffffff
             shifted = (raw - ((raw >> 31) << 32)) >> (cfg & 31)
             byte = min(127, max(0 if cfg & 32 else -128, shifted))
-            while t and rng.randrange(2) == 0:
+            while j % lanes == 0 and t and rng.randrange(2) == 0:
                 cycle += 1
                 stalls += 1
             assert byte == expected[checked], (n,t,j,byte,expected[checked])
             checked += 1
-            cycle += 1
+            cycle += int(j % lanes == 0)
         if not t:
-            assert cycle-start == 3*m+3*n-2
+            assert cycle-start == 3*m//lanes+3*n-2
     assert checked == len(expected) and stalls and bubbles
-    print(f'PASS model N={n} seed={seed} bytes={checked} cycles={cycle} stalls={stalls} bubbles={bubbles}')
+    print(f'PASS model lanes={lanes} N={n} seed={seed} bytes={checked} cycles={cycle} stalls={stalls} bubbles={bubbles}')
 
 
 if __name__ == '__main__':
     for size in (4,8):
         for seed in (417, 12345, 0xdead):
-            run(size, seed)
+            for lanes in (1, 4, 8):
+                run(size, seed, lanes)

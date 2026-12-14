@@ -6,7 +6,9 @@ module stream(input wire clk, valid, ready, input wire [7:0] data,
     reg [8:0] previous;
     wire accept_ready, out_valid, last, error;
     wire [7:0] out_data;
-    accelerator_top #(.N(2)) dut (
+    accelerator_top #(.STREAM_WIDTH(8), .N(2)) dut (
+        .reuse_weights(1'b0), .s_axis_tkeep(1'b1), .s_axis_tstrb(1'b1),
+        .m_axis_tkeep(), .m_axis_tstrb(),
         .clk(clk), .rst(rst), .s_axis_tvalid(valid), .s_axis_tdata(data),
         .s_axis_tlast(count==7), .s_axis_tready(accept_ready),
         .m_axis_tready(ready), .m_axis_tvalid(out_valid), .m_axis_tlast(last),

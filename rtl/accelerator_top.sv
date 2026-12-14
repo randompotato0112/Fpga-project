@@ -2,14 +2,20 @@
 `default_nettype none
 module accelerator_top #(
     parameter integer N = 4,
-    localparam integer IW = $clog2(N*N),
+    parameter integer STREAM_WIDTH = N==8 ? 64 : 8,
+    localparam integer L = STREAM_WIDTH/8,
+    localparam integer B = N*N/L,
+    localparam integer IW = $clog2(B),
     localparam integer TW = $clog2(3*N)
 ) (
     input wire clk, rst,
-    input wire [7:0] s_axis_tdata,
+    input wire [STREAM_WIDTH-1:0] s_axis_tdata,
+    input wire [L-1:0] s_axis_tkeep, s_axis_tstrb,
+    input wire reuse_weights,
     input wire s_axis_tvalid, s_axis_tlast,
     output wire s_axis_tready,
-    output wire [7:0] m_axis_tdata,
+    output wire [STREAM_WIDTH-1:0] m_axis_tdata,
+    output wire [L-1:0] m_axis_tkeep, m_axis_tstrb,
     output wire m_axis_tvalid, m_axis_tlast,
     input wire m_axis_tready,
     input wire [32*N-1:0] cfg_bias,
@@ -27,7 +33,7 @@ module accelerator_top #(
     logic [IW-1:0] idx;
     logic [TW-1:0] tick;
     wire [32*N*N-1:0] sums;
-    wire last_idx = idx == IW'(N*N-1);
+    wire last_idx = idx == IW'(B-1);
     assign s_axis_tready = !rst && (state == IDLE || state == LOAD_WEIGHTS || state == LOAD_ACTS);
     wire accept = s_axis_tvalid && s_axis_tready;
     assign m_axis_tvalid = !rst && state == DRAIN_OUTPUT;
@@ -38,11 +44,19 @@ module accelerator_top #(
         .step(state == STREAM_COMPUTE), .tick(tick),
         .acts(acts), .weights(weights), .sums(sums)
     );
-    requantize post (
-        .acc(sums[32*32'(idx) +: 32]),
-        .bias(bias[32*(32'(idx)%N) +: 32]),
-        .shift_amt(shift_amt), .relu(relu), .result(m_axis_tdata)
-    );
+    logic resident;
+    assign m_axis_tkeep = '1;
+    assign m_axis_tstrb = '1;
+    wire [STREAM_WIDTH-1:0] payload;
+    for (genvar lane=0; lane<L; lane++) begin : lanes
+        assign payload[8*lane +: 8] = s_axis_tkeep[lane] && s_axis_tstrb[lane]
+            ? s_axis_tdata[8*lane +: 8] : 8'b0;
+        requantize post (
+            .acc(sums[32*(L*32'(idx)+lane) +: 32]),
+            .bias(bias[32*((L*32'(idx)+lane)%N) +: 32]),
+            .shift_amt(shift_amt), .relu(relu), .result(m_axis_tdata[8*lane +: 8])
+        );
+    end
 
     // Buffers are fully overwritten before use. Framing errors stick until reset.
     always_ff @(posedge clk) begin
@@ -51,25 +65,37 @@ module accelerator_top #(
             idx <= 0;
             tick <= 0;
             frame_error <= 0;
+            resident <= 0;
         end else begin
-            if (accept && (s_axis_tlast != (state == LOAD_ACTS && last_idx)))
+            if (accept && ((s_axis_tlast != (state == LOAD_ACTS && last_idx)) ||
+                           (state == IDLE && reuse_weights && !resident)))
                 frame_error <= 1;
             case (state)
                 IDLE: if (accept) begin
-                    weights[7:0] <= s_axis_tdata;
+                    // A cold reuse request consumes an activation frame and flags the error.
+                    if (reuse_weights) begin
+                        if (!resident) weights <= '0;
+                        acts[STREAM_WIDTH-1:0] <= payload;
+                        state <= LOAD_ACTS;
+                    end else begin
+                        weights[STREAM_WIDTH-1:0] <= payload;
+                        state <= LOAD_WEIGHTS;
+                    end
                     bias <= cfg_bias;
                     shift_amt <= cfg_shift;
                     relu <= cfg_relu;
                     idx <= 1;
-                    state <= LOAD_WEIGHTS;
                 end
                 LOAD_WEIGHTS: if (accept) begin
-                    weights[8*32'(idx) +: 8] <= s_axis_tdata;
+                    weights[STREAM_WIDTH*32'(idx) +: STREAM_WIDTH] <= payload;
                     idx <= last_idx ? 0 : idx + 1'b1;
-                    if (last_idx) state <= LOAD_ACTS;
+                    if (last_idx) begin
+                        resident <= 1;
+                        state <= LOAD_ACTS;
+                    end
                 end
                 LOAD_ACTS: if (accept) begin
-                    acts[8*32'(idx) +: 8] <= s_axis_tdata;
+                    acts[STREAM_WIDTH*32'(idx) +: STREAM_WIDTH] <= payload;
                     idx <= last_idx ? 0 : idx + 1'b1;
                     if (last_idx) begin
                         tick <= 0;
