@@ -1,0 +1,31 @@
+Selected lines from https://github.com/randompotato0112/Fpga-project/actions/runs/49215535989/job/151404993402
+Commit 61afd27e9d949719a43b3f82baddc87319fd6df4
+MNIST cycles=401600 PE_utilization=20.717%
+MNIST n=104 float_correct=103 int8_correct=103 rtl_correct=103 float_agreement=104 logits_matched=1040
+UART PASS frames=2 cycles=36800
+Downloading package from https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-13/oss-cad-suite-linux-x64-20261213.tgz
+Info:     Total LUT4s:      8600/83640    10%
+PnR board Fmax=54.681 MHz
+PnR DCCA 1/56
+PnR DP16KD 27/208
+PnR GND 1/1
+PnR MULT18X18D 64/156
+PnR TRELLIS_COMB 9040/83640
+PnR TRELLIS_FF 4865/83640
+PnR TRELLIS_IO 7/205
+PnR TRELLIS_RAMW 64/10455
+PnR VCC 1/1
+PnR path posedge $glbnet$clk$TRELLIS_IO_IN posedge $glbnet$clk$TRELLIS_IO_IN {'clk-to-q': 0.5249999761581421, 'routing': 10.700999796390533, 'logic': 7.062000058591366, 'setup': 0}
+PnR path <async> posedge $glbnet$clk$TRELLIS_IO_IN {'source': 0, 'routing': 1.2079999446868896, 'setup': 0}
+PnR path posedge $glbnet$clk$TRELLIS_IO_IN <async> {'clk-to-q': 0.5249999761581421, 'routing': 5.601000010967255, 'logic': 0.7080000042915344}
+Info:     Total LUT4s:      9984/83640    11%
+PnR core Fmax=58.035 MHz
+PnR GND 1/1
+PnR MULT18X18D 64/156
+PnR TRELLIS_COMB 10376/83640
+PnR TRELLIS_FF 4245/83640
+PnR VCC 1/1
+PnR path posedge clk posedge clk {'clk-to-q': 0.5249999761581421, 'routing': 9.501999855041504, 'logic': 7.204000063240528, 'setup': 0}
+PnR clocks=46 CPU=345.747 ns break_even=133.045 MHz ideal_at_Fmax=792.626 ns
+PnR clocks=38 CPU=345.747 ns break_even=109.907 MHz ideal_at_Fmax=654.778 ns
+Artifact download URL: https://github.com/randompotato0112/Fpga-project/actions/runs/49215535989/artifacts/16717789613
