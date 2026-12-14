@@ -14,7 +14,7 @@ case "$target" in
         ;;
     *) echo 'Expected core or board'; exit 1 ;;
 esac
-nextpnr-ecp5 --85k --package CABGA756 --speed 6 --seed 417 --freq 25 \
+nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 417 --freq 25 \
     "${opts[@]}" --report build/"$target".json.report 2>&1 | tee build/"$target".timing.log
 python3 scripts/timing.py "$target"
 if [[ "$target" == board ]]; then

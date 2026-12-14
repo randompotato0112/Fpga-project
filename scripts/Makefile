@@ -70,6 +70,7 @@ bench: vectors
 	gcc -std=gnu11 -O2 -Wall -Wextra -Werror -DN=$(N) scripts/benchmark_cpu.c -o $(B)/bench
 	$(B)/bench | tee $(B)/bench.log
 check: model stress formal
+	python3 scripts/structure.py
 	for size in 4 8; do $(MAKE) bench synth N=$$size; done
 clean:
 	rm -rf build

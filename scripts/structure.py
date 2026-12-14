@@ -3,7 +3,8 @@ from pathlib import Path
 import re
 
 files = {p.stem: re.sub(r'//.*', '', p.read_text()) for p in Path('rtl').glob('*.sv')}
-assert set(files) == {'pe','accelerator_top','requantize','systolic_array'}
+assert set(files) == {'pe','accelerator_top','requantize','systolic_array',
+                      'mnist_engine','fpga_uart_top'}
 ports = {}
 for name, src in files.items():
     assert re.search(r'\bmodule\s+'+name+r'\b', src)
@@ -20,7 +21,10 @@ for name, src in files.items():
     assert len(set(ports[name])) == len(ports[name])
 for parent, child, instance in [('accelerator_top','systolic_array','grid'),
                                  ('accelerator_top','requantize','post'),
-                                 ('systolic_array','pe','u_pe')]:
-    args = files[parent].split(instance+' (')[1].split(');')[0]
+                                 ('systolic_array','pe','u_pe'),
+                                 ('mnist_engine','accelerator_top','core'),
+                                 ('mnist_engine','requantize','post'),
+                                 ('fpga_uart_top','mnist_engine','engine')]:
+    args = re.split(r'\b'+instance+r'\s*\(', files[parent])[1].split(');')[0]
     assert sorted(re.findall(r'\.(\w+)\(', args)) == sorted(ports[child])
 print('PASS balanced RTL blocks and named connections (structural check only)')

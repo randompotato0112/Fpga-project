@@ -55,11 +55,11 @@ module accelerator_top #(
         if (RAW) begin : partial
             assign m_axis_tdata[32*lane +: 32] = sums[32*(L*32'(idx)+lane) +: 32];
         end else begin : quantized
-        requantize post (
-            .acc(sums[32*(L*32'(idx)+lane) +: 32]),
-            .bias(bias[32*((L*32'(idx)+lane)%N) +: 32]),
-            .shift_amt(shift_amt), .relu(relu), .result(m_axis_tdata[8*lane +: 8])
-        );
+            requantize post (
+                .acc(sums[32*(L*32'(idx)+lane) +: 32]),
+                .bias(bias[32*((L*32'(idx)+lane)%N) +: 32]),
+                .shift_amt(shift_amt), .relu(relu), .result(m_axis_tdata[8*lane +: 8])
+            );
         end
     end
 
