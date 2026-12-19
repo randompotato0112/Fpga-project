@@ -1,7 +1,9 @@
 `timescale 1ns/1ps
 `default_nettype none
 // ULX3S 25 MHz. One request = 784 Q7 bytes. Reply = ten Q2 bytes + LE32 clocks.
-module fpga_uart_top(
+module fpga_uart_top #(
+    parameter integer RX_IDLE_CLOCKS=2500000
+) (
     input wire clk, reset_button, rx,
     output wire tx,
     output wire [2:0] led
@@ -21,7 +23,10 @@ module fpga_uart_top(
     logic [9:0] outgoing, count;
     logic [63:0] word_in;
     logic [6:0] address;
-    logic write_pixel, start, done, bad_stop, waiting;
+    logic write_pixel, start, done, receive_error, waiting;
+    localparam integer IDLE_W=$clog2(RX_IDLE_CLOCKS+1);
+    logic [IDLE_W-1:0] idle_ticks;
+    logic recovering;
     wire busy, frame_error, result_valid;
     wire [31:0] cycles;
     wire [79:0] logits;
@@ -29,7 +34,7 @@ module fpga_uart_top(
     logic [79:0] saved;
     logic [111:0] reply;
     wire sending=tx_byte<14;
-    assign led={done,bad_stop || frame_error,busy || sending || waiting || count!=0};
+    assign led={done,receive_error || frame_error,busy || sending || waiting || recovering || count!=0};
     assign tx=tx_bit==0 || !sending ? 1'b1 : outgoing[0];
 
     mnist_engine #(.BATCHES(1),.SINGLE(1)) engine(
@@ -42,12 +47,24 @@ module fpga_uart_top(
         write_pixel<=0;
         start<=write_pixel && address==97;
         if (rst) begin
-            rx_bit<=0; count<=0; bad_stop<=0; done<=0;
+            rx_bit<=0; count<=0; receive_error<=0; done<=0;
+            idle_ticks<=0; recovering<=0;
             tx_byte<=14; tx_bit<=0; start<=0; waiting<=0;
         end else begin
             if (!busy && !waiting && !sending && !start && !write_pixel) begin
+                // Count only uninterrupted mark time between bytes. A damaged
+                // stop bit invalidates the whole request. Ignore the suffix
+                // until the next idle gap so it cannot prefix a new image.
+                if ((recovering || count!=0) && rx_bit==0 && sync_rx[1]) begin
+                    if (idle_ticks==IDLE_W'(RX_IDLE_CLOCKS-1)) begin
+                        count<=0;
+                        receive_error<=1;
+                        recovering<=0;
+                        idle_ticks<=0;
+                    end else idle_ticks<=idle_ticks+1;
+                end else idle_ticks<=0;
                 if (rx_bit==0) begin
-                    if (!sync_rx[1]) begin
+                    if (!sync_rx[1] && !recovering) begin
                         rx_bit<=1; rx_timer<=5'(DIV/2);
                     end
                 end else if (rx_timer!=0) rx_timer<=rx_timer-1;
@@ -61,11 +78,12 @@ module fpga_uart_top(
                         rx_bit<=0;
                         done<=0;
                         if (!sync_rx[1]) begin
-                            bad_stop<=1; count<=0;
+                            receive_error<=1; recovering<=1; count<=0;
                         end else begin
                             word_in<={received,word_in[63:8]};
                             address<=count[9:3];
                             write_pixel<=count[2:0]==7;
+                            if (count==783) receive_error<=0;
                             count<=count==783 ? 0 : count+1;
                         end
                     end

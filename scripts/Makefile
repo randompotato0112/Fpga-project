@@ -75,7 +75,7 @@ timing:
 bench: vectors
 	gcc -std=gnu11 -O2 -Wall -Wextra -Werror -DN=$(N) scripts/benchmark_cpu.c -o $(B)/bench
 	$(B)/bench | tee $(B)/bench.log
-check: model stress formal
+check: model stress formal host-test
 	python3 scripts/structure.py
 	for size in 4 8; do $(MAKE) bench synth N=$$size; done
 clean:
@@ -92,7 +92,7 @@ inference:
 	python3 python/tile_inference.py
 
 .PHONY: uart
-uart:
+uart: inference
 	verilator --binary -j 4 --timing --assert --top-module uart_tb --Mdir build/mnist/uart $(RTL) rtl/mnist_engine.sv rtl/fpga_uart_top.sv tb/uart_tb.sv
 	build/mnist/uart/Vuart_tb
 
@@ -133,3 +133,10 @@ draw: $(DIGIT_SIM)
 	python3 python/digit_demo.py --draw
 demo-test: $(DIGIT_SIM)
 	python3 python/test_demo.py
+
+.PHONY: host-test board-synth
+host-test:
+	python3 python/test_host.py
+board-synth:
+	test -s build/mnist/weights.hex || { echo 'Run make mnist first'; exit 1; }
+	yosys -ql build/board.log -p 'read_verilog -sv rtl/*.sv; synth_ecp5 -top fpga_uart_top -json build/board.json; check -assert'

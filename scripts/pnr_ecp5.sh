@@ -12,8 +12,7 @@ case "$target" in
         opts=(--out-of-context --json build/8/ecp5.json --write build/core-routed.json)
         ;;
     board)
-        test -s build/mnist/weights.hex || { echo 'Run make mnist first'; exit 1; }
-        yosys -ql build/board.log -p 'read_verilog -sv rtl/*.sv; synth_ecp5 -top fpga_uart_top -json build/board.json; check -assert'
+        make board-synth
         opts=(--json build/board.json --lpf scripts/ulx3s.lpf --textcfg build/board.config)
         ;;
     *) echo 'Expected core, pipeline or board'; exit 1 ;;

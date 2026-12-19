@@ -32,3 +32,13 @@ The 104-image regression consumes 40.43% fewer clocks. Single-image computation 
 The first CLI run through `tb/digit_tb.sv` matched all ten reference logits for every bundled example. Sample 5 is an intentional error-analysis case. It is the first test-set five and both models classify it as six.
 
 The [drawing pad](demo/README.md) uses the same model as the full run. All five demo tests passed locally, including offscreen rendering and simulated strokes. The terminal path ran without a display. A live GTK window needs a desktop session.
+
+## Serial recovery
+
+The UART changes preserve the raw 784-byte request and 14-byte response. A partial image expires after 100 ms of idle line time. Bad stop bits trigger a discard interval so trailing bytes cannot contaminate the next request.
+
+Verilator rejected both a truncated request and a bad stop bit with 784 trailing bytes. Both subsequent valid images produced the expected ten logits and 18,450 clocks. Simulation uses a shorter idle threshold to speed up fault injection. Three Python host tests covered a multi-image sequence, short writes, truncated replies, mismatched firmware, wrong logits and invalid requests.
+
+The [demo commit](https://github.com/randompotato0112/Fpga-project/commit/092c3bbbef1c66c07614d160d4596c7f7e268d7a) was also tested from an isolated export without the build cache or downloaded MNIST data. The terminal example and all five demo tests passed. The corresponding [hosted run](https://github.com/randompotato0112/Fpga-project/actions/runs/50424369785) received no runner.
+
+The final board synthesis passed Yosys structural checks with 5,206 LUT4s, 7,981 flip-flops, 27 block RAMs and 64 multipliers. The updated design has no measured post-route frequency yet. Prior frequency estimates and bitstreams are historical. Physical serial testing requires a board.

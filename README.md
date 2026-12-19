@@ -129,6 +129,19 @@ The controller sends a weight block once for each group, then reuses it across e
 
 Each group of B eight-image batches takes 800 × B × 23 + 50 clocks. The 50 extra clocks fill and drain the pipeline twice, once per layer. The UART configuration uses only the first row. Both the quick and full runs generate Markdown reports in `build/mnist/`. The full report also goes to the GitHub Actions job summary when a runner is available.
 
+## Current synthesis footprint
+
+Yosys 0.66 mapped the following designs for ECP5. Numbers count mapped primitives before placement. The 8×8 pipeline uses 3,597 more flip-flops to overlap tiles and keeps the multiplier count unchanged.
+
+| Top level | LUT4 | Flip-flops | MULT18X18D | DP16KD |
+|---|---:|---:|---:|---:|
+| 4×4 default | 1,686 | 1,112 | 16 | 0 |
+| 8×8 default | 7,444 | 4,247 | 64 | 0 |
+| 8×8 overlap | 7,323 | 7,844 | 64 | 0 |
+| Single-image UART top with idle recovery | 5,206 | 7,981 | 64 | 27 |
+
+Use `make synth N=4`, `make synth N=8`, `make pipeline-synth` and `make board-synth` to regenerate the counts. The board requires trained ROMs. Clock frequency for this revision still needs a fresh route.
+
 ## Post-route timing for the serialized release
 
 These measurements describe commit `61afd27`, before overlapping the layers’ tile streams. Re-run the following with nextpnr-ecp5, its device database and ecppack installed. The reference run used OSS CAD Suite 2026-12-13, LFE5U-85F, CABGA381, speed grade 6, seed 417 and a 25 MHz constraint.
@@ -150,13 +163,15 @@ The hosted C benchmark measured 345.747 ns per 8×8 tile, best of five hot-cache
 
 ## ULX3S demo
 
-Use the [v2.x or v3.0 pin mapping](scripts/ulx3s.lpf) on an 85F board. Build locally as above, or extract a matching `ulx3s-demo` CI artifact from the same firmware revision into `build/` so `board.bit` and `mnist/model.npz` come from the same run. Install pyserial and a ULX3S programmer such as openFPGALoader.
+Install pyserial in the Python environment used for the host. Use the [v2.x or v3.0 pin mapping](scripts/ulx3s.lpf) on an 85F board. Build locally as above, or extract a matching `ulx3s-demo` CI artifact from the same firmware revision into `build/` so `board.bit` and `mnist/model.npz` come from the same run. Use a ULX3S programmer such as openFPGALoader.
 
 ```sh
 openFPGALoader -b ulx3s build/board.bit
-python3 python/fpga_host.py /dev/ttyUSB0 --index 0
+python3 python/fpga_host.py /dev/ttyUSB0 --index 0 --count 10
 ```
 
-Select the USB serial port for your board. Send one 784-byte quantized image at 921,600 baud, 8N1. Wait for ten signed logit bytes and a little-endian 32-bit clock count before sending another image. LED0 indicates busy, LED1 flags errors and LED2 indicates completion. Press FIRE1 after a truncated transaction to resynchronize.
+Select the USB serial port for your board. Send one 784-byte quantized image at 921,600 baud, 8N1. Wait for ten signed logit bytes and a little-endian 32-bit clock count before sending another image. LED0 indicates busy, LED1 flags errors and LED2 indicates completion. After an interrupted request leave the line idle for at least 100 ms and resend the whole image. A bad stop bit causes the receiver to discard trailing bytes until the idle gap. The receive error clears after a complete request. FIRE1 resets the whole engine.
 
-The UART simulation verified two requests at **18,450 clocks per image**, or 0.738 ms at 25 MHz excluding serial transfers. The host prints measured round-trip time, prediction, label and cycle count, then compares every logit against the local model.
+The host checks each reply against the corresponding INT8 inference and rejects incompatible cycle counts. The optional `--count` argument sends consecutive test images one at a time and summarizes the median and 95th percentile round-trip times. The transport remains a fixed-length byte stream without a checksum. Use `make host-test` for the port-double tests, `make uart` for simulated serial faults and `make board-synth` for a synthesis-only check after training.
+
+The UART simulation verified two requests at **18,450 clocks per image**, or 0.738 ms at 25 MHz excluding serial transfers. The host verifies every logit before printing the measured round-trip time, prediction, label and cycle count.
