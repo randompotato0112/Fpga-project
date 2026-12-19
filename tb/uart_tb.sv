@@ -29,10 +29,10 @@ module uart_tb;
                 if (!tx) $fatal(1,"stop bit");
             end
             #1200;
-            if (led!==3'b100 || response!=={32'd36800,golden[t]})
+            if (led!==3'b100 || response!=={32'd18450,golden[t]})
                 $fatal(1,"UART result %h expected %h status %b",response,golden[t],led);
         end
-        $display("UART PASS frames=2 cycles=36800");
+        $display("UART PASS frames=2 cycles=18450");
         $finish;
     end
     initial begin repeat (30) #1000000; $fatal(1,"UART timeout"); end

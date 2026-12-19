@@ -2,9 +2,9 @@
 
 [![Accelerator](https://github.com/randompotato0112/Fpga-project/actions/workflows/ci.yml/badge.svg)](https://github.com/randompotato0112/Fpga-project/actions/workflows/ci.yml)
 
-An output-stationary SystemVerilog matrix engine for Lattice ECP5. The 8×8 core completes a tile in **46 clocks** over 64-bit streams, down from 214. Reusing weights reduces it to **38 clocks**. A second top level runs a complete 784 → 64 → 10 MNIST network on a ULX3S using a USB serial connection.
+An output-stationary SystemVerilog accelerator for Lattice ECP5. The pipelined 8×8 design completes **one tile every 23 clocks** over a continuous 64-bit stream. A 784 → 64 → 10 MLP reached **97.55% accuracy on all 10,000 MNIST test images** in Verilator. All 100,000 logits matched Python INT8.
 
-[Measured results](reports/upgrade.log) · [CI run](https://github.com/randompotato0112/Fpga-project/actions/runs/49215535989) · [Bitstream, model and timing reports](https://github.com/randompotato0112/Fpga-project/actions/runs/49215535989/artifacts/16717789613)
+[Full accuracy report](reports/mnist.md) · [Engineering log](PROGRESS.md) · [Serialized release measurements](reports/upgrade.log)
 
 ## Data path
 
@@ -98,21 +98,30 @@ flowchart LR
 ```sh
 make mnist       # downloads MNIST, trains, exports ROMs and runs Verilator
 make inference   # rerun using build/mnist/model.npz
+make mnist-full  # test all 10,000 images and generate build/mnist/full-results.md
 make uart        # simulate two serial requests after inference
 ```
 
 The NumPy MLP uses 60,000 training images, eight epochs, seed 417 and momentum SGD. Quantize normalized pixels and weights with scale 128, round to nearest even and clip to INT8. Bias multipliers are 16,384 and 2,048. Shift by 10 with ReLU for the hidden layer and by 9 for signed logits. Hidden and output values have four and two fractional bits respectively.
 
-The [verified run](reports/upgrade.log) classified **103/104 (99.04%)** of the first 104 test images correctly in each of floating point, Python INT8 and Verilator. All predictions agreed and all 1,040 quantized logits matched exactly. This sample does not measure full 10,000-image test accuracy.
+The [verified full test](reports/mnist.md) uses 125 groups of 80 images. All three models got 9,755 predictions right. Float32 and RTL made different predictions on 33 images. The Verilator run checked 100,000 logits and took **23,006,250 clocks**, excluding image staging. Useful PE utilization was 34.512%, or 34.773% counting the padded columns.
 
-Thirteen batches of eight images reuse each of 800 weight blocks. The first layer uses 98 inner blocks per output block. The second uses eight and pads ten outputs to sixteen. The RTL combines partial sums before applying each layer's bias and shift. Inference takes **401,600 clocks** (800 × (46 + 12 × 38)), excluding input staging. Scheduled MAC utilization is 20.717%, including padded output columns.
+The controller sends a weight block once for each group, then reuses it across eight-image batches. A separate output counter retires tiles in order. A layer barrier prevents the second layer from reading incomplete hidden activations. The first layer needs 98 inner blocks per output block. The second needs eight and pads ten outputs to sixteen. Both layers combine partial sums before applying bias and shift.
 
-## Post-route timing
+| Configuration | Serialized clocks | Overlapped clocks | Reduction |
+|---|---:|---:|---:|
+| 104-image regression | 401,600 | 239,250 | 40.43% |
+| One UART image, compute only | 36,800 | 18,450 | 49.86% |
 
-Run the following with nextpnr-ecp5, its device database and ecppack installed. The reference run used OSS CAD Suite 2026-12-13, LFE5U-85F, CABGA381, speed grade 6, seed 417 and a 25 MHz constraint.
+Each group of B eight-image batches takes 800 × B × 23 + 50 clocks. The 50 extra clocks fill and drain the pipeline twice, once per layer. The UART configuration uses only the first row. Both the quick and full runs generate Markdown reports in `build/mnist/`. The full report also goes to the GitHub Actions job summary when a runner is available.
+
+## Post-route timing for the serialized release
+
+These measurements describe commit `61afd27`, before overlapping the layers’ tile streams. Re-run the following with nextpnr-ecp5, its device database and ecppack installed. The reference run used OSS CAD Suite 2026-12-13, LFE5U-85F, CABGA381, speed grade 6, seed 417 and a 25 MHz constraint.
 
 ```sh
 bash scripts/pnr_ecp5.sh core
+bash scripts/pnr_ecp5.sh pipeline
 bash scripts/pnr_ecp5.sh board    # after make mnist
 ```
 
@@ -127,7 +136,7 @@ The hosted C benchmark measured 345.747 ns per 8×8 tile, best of five hot-cache
 
 ## ULX3S demo
 
-Use the [v2.x or v3.0 pin mapping](scripts/ulx3s.lpf) on an 85F board. Build locally as above, or extract a matching `ulx3s-demo` CI artifact into `build/` so `board.bit` and `mnist/model.npz` come from the same run. Install pyserial and a ULX3S programmer such as openFPGALoader.
+Use the [v2.x or v3.0 pin mapping](scripts/ulx3s.lpf) on an 85F board. Build locally as above, or extract a matching `ulx3s-demo` CI artifact from the same firmware revision into `build/` so `board.bit` and `mnist/model.npz` come from the same run. Install pyserial and a ULX3S programmer such as openFPGALoader.
 
 ```sh
 openFPGALoader -b ulx3s build/board.bit
@@ -136,4 +145,4 @@ python3 python/fpga_host.py /dev/ttyUSB0 --index 0
 
 Select the USB serial port for your board. Send one 784-byte quantized image at 921,600 baud, 8N1. Wait for ten signed logit bytes and a little-endian 32-bit clock count before sending another image. LED0 indicates busy, LED1 flags errors and LED2 indicates completion. Press FIRE1 after a truncated transaction to resynchronize.
 
-The UART simulation verified two requests at **36,800 clocks per image**, or 1.472 ms at 25 MHz excluding serial transfers. The host prints measured round-trip time, prediction, label and cycle count, then compares every logit against the local model.
+The UART simulation verified two requests at **18,450 clocks per image**, or 0.738 ms at 25 MHz excluding serial transfers. The host prints measured round-trip time, prediction, label and cycle count, then compares every logit against the local model.

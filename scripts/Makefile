@@ -113,3 +113,9 @@ pipeline-synth:
 	sed -e 's/-set N 4/-set N 8 -set OVERLAP 1/' -e 's|build/|build/pipeline/|g' scripts/synth.ys > build/pipeline/synth.ys
 	yosys -ql build/pipeline/synth.log build/pipeline/synth.ys
 	cat build/pipeline/utilization.txt
+
+.PHONY: mnist-full
+mnist-full:
+	python3 python/tile_inference.py --prepare --full
+	verilator --binary -j 4 --timing --assert --top-module mnist_tb -GGROUPS=125 -GBATCHES=10 --Mdir build/mnist/full-obj $(RTL) rtl/mnist_engine.sv tb/mnist_tb.sv
+	python3 python/tile_inference.py --full

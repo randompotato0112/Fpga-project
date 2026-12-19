@@ -18,6 +18,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y verilator python3-numpy
       - run: make mnist
       - run: make uart
+      - run: make mnist-full
+      - run: cat build/mnist/full-results.md >> "$GITHUB_STEP_SUMMARY"
       - uses: YosysHQ/setup-oss-cad-suite@aefa8397bbf8fc6670a0a62af9805a89738f3cde
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -30,5 +32,6 @@ jobs:
           path: |
             build/board.bit
             build/mnist/model.npz
+            build/mnist/*results.md
             build/*.json.report
             build/*.timing.log

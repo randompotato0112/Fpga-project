@@ -31,5 +31,5 @@ if __name__ == '__main__':
     print(f"cycles={cycles} compute_ms={cycles/25000:.3f} round_trip_ms={elapsed*1000:.3f}")
     h = np.clip((image @ model['w'] + model['b']) >> 10, 0, 127)
     np.testing.assert_array_equal(logits, np.clip((h @ model['u'] + model['c']) >> 9, -128, 127))
-    if cycles != 36800:
+    if cycles != 18450:
         raise ValueError("unexpected cycle count")
