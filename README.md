@@ -6,6 +6,20 @@ An output-stationary SystemVerilog accelerator for Lattice ECP5. The pipelined 8
 
 [Full accuracy report](reports/mnist.md) · [Engineering log](PROGRESS.md) · [Serialized release measurements](reports/upgrade.log)
 
+## Try the accelerator offline
+
+Run these commands from the project root with GNU Make, Verilator 5, G++, Python 3 and NumPy. The [demo](demo/README.md) includes a frozen model and ten examples. No board, retraining or dataset download is needed.
+
+```sh
+make digit DIGIT=7
+make draw              # desktop with GTK 4, PyGObject and pycairo
+make demo-test         # includes offscreen rendering via pycairo
+```
+
+![Single-image RTL simulation showing the prediction and all ten logits](demo/preview.png)
+
+Draw a digit or load an example with the number keys. Each inference runs the same single-row RTL used by the board and checks every logit against Python. The drawing pad shows signed scores and simulated cycles. Use the terminal command on a headless machine.
+
 ## Data path
 
 ```mermaid

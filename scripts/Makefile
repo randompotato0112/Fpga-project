@@ -119,3 +119,17 @@ mnist-full:
 	python3 python/tile_inference.py --prepare --full
 	verilator --binary -j 4 --timing --assert --top-module mnist_tb -GGROUPS=125 -GBATCHES=10 --Mdir build/mnist/full-obj $(RTL) rtl/mnist_engine.sv tb/mnist_tb.sv
 	python3 python/tile_inference.py --full
+
+DIGIT_SIM := build/digit/Vdigit_tb
+DIGIT ?= 7
+$(DIGIT_SIM): $(RTL) rtl/mnist_engine.sv tb/digit_tb.sv
+	mkdir -p build/digit
+	verilator --binary --timing --assert -j 4 --top-module digit_tb --Mdir build/digit $^
+
+.PHONY: digit draw demo-test
+digit: $(DIGIT_SIM)
+	python3 python/digit_demo.py --sample $(DIGIT)
+draw: $(DIGIT_SIM)
+	python3 python/digit_demo.py --draw
+demo-test: $(DIGIT_SIM)
+	python3 python/test_demo.py

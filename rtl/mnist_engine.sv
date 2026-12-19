@@ -1,7 +1,11 @@
 `timescale 1ns/1ps
 `default_nettype none
 // Rows are images. SINGLE stores only row zero for the serial demo.
-module mnist_engine #(parameter integer BATCHES=13, parameter bit SINGLE=0) (
+module mnist_engine #(
+    parameter integer BATCHES=13, parameter bit SINGLE=0,
+    parameter WEIGHT_FILE="build/mnist/weights.hex",
+    parameter BIAS_FILE="build/mnist/bias.hex"
+) (
     input wire clk, rst, start, write_pixel,
     input wire [13:0] pixel_addr,
     input wire [63:0] pixels,
@@ -18,8 +22,8 @@ module mnist_engine #(parameter integer BATCHES=13, parameter bit SINGLE=0) (
     logic [255:0] biases[0:9], partial[0:ROWS-1];
     logic [63:0] low[0:ROWS-1], weight;
     initial begin
-        $readmemh("build/mnist/weights.hex",weights);
-        $readmemh("build/mnist/bias.hex",biases);
+        $readmemh(WEIGHT_FILE,weights);
+        $readmemh(BIAS_FILE,biases);
     end
     // Feed each layer independently. The receiver walks the same tile order
     // on output handshakes, so in-flight tiles need no explicit tags.

@@ -24,3 +24,11 @@ The controller now issues tiles ahead of completion and waits at layer boundarie
 Run `make mnist`, then `make mnist-full` and `make uart`. The regression for 104 images remains separate so single-image serial testing can reuse its input and logit files. The full run uses a smaller group of 80 to divide 10,000 exactly. The RAM address widths now derive from group size.
 
 The 104-image regression consumes 40.43% fewer clocks. Single-image computation consumes 49.86% fewer clocks. These ratios exclude transfers and assume equal clock frequency. Local ECP5 synthesis of the overlapped UART top reported 27 block RAMs and 64 multipliers. The earlier routed bitstream uses the serialized controller and its older clock count.
+
+## Offline digit demo
+
+[The MNIST commit](https://github.com/randompotato0112/Fpga-project/commit/d775fa9e5455f637740a559456f227c5b625fb6b) passed local checks. [GitHub Actions](https://github.com/randompotato0112/Fpga-project/actions/runs/50423607426) again stopped before allocating a runner. The offline demo uses a fixed model snapshot, the same single-image engine as the board, and independent Python arithmetic.
+
+The first CLI run through `tb/digit_tb.sv` matched all ten reference logits for every bundled example. Sample 5 is an intentional error-analysis case. It is the first test-set five and both models classify it as six.
+
+The [drawing pad](demo/README.md) uses the same model as the full run. All five demo tests passed locally, including offscreen rendering and simulated strokes. The terminal path ran without a display. A live GTK window needs a desktop session.

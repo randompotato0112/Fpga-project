@@ -7,9 +7,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y yosys iverilog verilator python3-numpy
+      - run: sudo apt-get update && sudo apt-get install -y yosys iverilog verilator python3-numpy python3-cairo
       - run: make lint SIM=verilator && make lint SIM=verilator N=8
       - run: make pipeline-lint
+      - run: make demo-test
       - run: make check SIM=iverilog
   mnist:
     runs-on: ubuntu-24.04
