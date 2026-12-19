@@ -37,7 +37,7 @@ else ifeq ($(SIM),iverilog)
 else
 	@echo "Install Verilator or Icarus Verilog"; exit 1
 endif
-stress: edges wide
+stress: edges wide pipeline
 
 	for size in 4 8; do for seed in 417 12345 57005; do $(MAKE) sim N=$$size SEED=$$seed; done; done
 .PHONY: edges
@@ -59,6 +59,12 @@ formal: | $(B)
 	sed "s/stream/packed/g;s/top packed/top packed_proof/" build/check.ys > build/packed.ys
 	yosys -ql build/packed.log build/packed.ys
 	grep SUCCESS build/packed.log
+	sed "s/stream/overlap/g;s/top overlap/top overlap_proof/" build/check.ys > build/overlap.ys
+	yosys -ql build/overlap.log build/overlap.ys
+	grep SUCCESS build/overlap.log
+	sed "/^prep/i chparam -set CONTROL 1 overlap_proof" build/overlap.ys > build/control.ys
+	yosys -ql build/control.log build/control.ys
+	grep SUCCESS build/control.log
 synth: | $(B)
 	[[ "$(N)" == 4 || "$(N)" == 8 ]]
 	sed -e 's/-set N 4/-set N $(N)/' -e 's|build/|$(B)/|g' scripts/synth.ys > $(B)/synth.ys
@@ -89,3 +95,21 @@ inference:
 uart:
 	verilator --binary -j 4 --timing --assert --top-module uart_tb --Mdir build/mnist/uart $(RTL) rtl/mnist_engine.sv rtl/fpga_uart_top.sv tb/uart_tb.sv
 	build/mnist/uart/Vuart_tb
+
+.PHONY: pipeline
+pipeline:
+	mkdir -p build
+	for n in 4 8; do for w in 8 32 64; do for raw in 0 1; do \
+		iverilog -g2012 -s pipeline -Ppipeline.N=$$n -Ppipeline.W=$$w -Ppipeline.RAW=$$raw \
+			-o build/pipeline-$(SIM) $(RTL) tb/pipeline.sv; \
+		vvp build/pipeline-$(SIM); \
+	done; done; done
+
+.PHONY: pipeline-lint pipeline-synth
+pipeline-lint:
+	verilator --lint-only -Wall --top-module accelerator_top -GN=8 "-GOVERLAP=1'b1" $(RTL)
+pipeline-synth:
+	mkdir -p build/pipeline
+	sed -e 's/-set N 4/-set N 8 -set OVERLAP 1/' -e 's|build/|build/pipeline/|g' scripts/synth.ys > build/pipeline/synth.ys
+	yosys -ql build/pipeline/synth.log build/pipeline/synth.ys
+	cat build/pipeline/utilization.txt

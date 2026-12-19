@@ -21,7 +21,7 @@ flowchart LR
     M -->|RAW mode| R["INT32 partial sums<br/>for multi-tile layers"]
 ```
 
-The controller serializes loading, computation and draining. At tick t, PE (i,j) accumulates the product at inner index t−i−j. Invalid indices inject zeros. The final product arrives at tick 3N−3. No tiles overlap.
+By default the controller serializes loading, computation and draining. At tick t, PE (i,j) accumulates the product at inner index t−i−j. Invalid indices inject zeros. The final product arrives at tick 3N−3.
 
 ### Tile latency and utilization
 
@@ -37,6 +37,19 @@ Unstalled clocks count from first input handshake through final output handshake
 | 64 | Yes | 0 | 8 | 22 | 8 | 38 | 21.05% | 5.63× |
 
 For 4×4 the corresponding full/reuse totals are 58/42, 22/18 and 16/14. The default STREAM_WIDTH is 8 for N=4 and 64 for N=8. Use `make wide` to verify all six configurations.
+
+### Overlapping consecutive tiles
+
+Set `OVERLAP=1` to accept a new tile while computing the previous one and draining an older result. A staging bank retains the most recently loaded weights. Launch copies operands and configuration to the array bank. A result bank holds sums and configuration until the last output transfer. Stalling the sink eventually fills all three banks and lowers input ready. Reset discards all three tiles.
+
+| 8×8 with 64-bit streams | First full tile | Clocks between full tiles | Clocks between reused tiles |
+|---|---:|---:|---:|
+| Default | 46 | 46 | 38 |
+| Overlap | 48 | 23 | 23 |
+
+With no stalls the 23-clock interval includes 22 compute clocks and one bank handoff. Steady-state utilization reaches 34.78%. For T consecutive full frames the total is 48 + 23 × (T−1). The serialized option saves registers and two clocks on isolated tiles.
+
+Run `make pipeline` to check 12 combinations of N, width and RAW mode with a scalar scoreboard, including stalls and reset with all banks occupied. Run `make pipeline-synth` for resource counts or `bash scripts/pnr_ecp5.sh pipeline` for an out-of-context route.
 
 ### Interface contract
 
@@ -63,7 +76,7 @@ make bench synth N=8
 
 - The byte-stream compatibility bench compares 64 tiles per size and seed, including stalls, input gaps and boundary vectors. Two simulators × two sizes × three seeds give 30,720 output byte checks. The seeds change handshake timing. The separate Icarus edge and wide benches run under either stress target.
 - `make edges` covers malformed TLAST, sticky errors, resets, control changes and 128 arithmetic configurations per size. `make wide` checks masks, packing, changing operands, cold reuse and stalls over 32 tiles per configuration.
-- Two 20-step Yosys SAT checks on 2×2 cover handshake invariants and symbolic masked rows through identity weights and reuse. The proofs are bounded and do not establish general arithmetic correctness.
+- Four 20-step Yosys SAT checks on 2×2 cover handshake invariants and symbolic masked rows through identity weights and reuse, including FIFO ordering under overlapping traffic. The overlap checks split arbitrary sink stalls with symbolic data from independent source and sink stalls with fixed data. The proofs are bounded and do not establish general arithmetic correctness.
 - `build/<N>/` contains local traces, logs and synthesis output. The checked-in size-specific reports and VCDs in `reports/` document the original byte-stream baseline. `make clean` removes all local build outputs, including trained models.
 
 ## MNIST inference
